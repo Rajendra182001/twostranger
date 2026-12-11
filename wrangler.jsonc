@@ -1,0 +1,8 @@
+{
+  "name": "twostrangers-clone",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-06-01",
+  "assets": { "directory": "./public" },
+  "durable_objects": { "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby"] }]
+}

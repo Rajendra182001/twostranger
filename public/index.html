@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TwoStrangers">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#eef1f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0f2b" media="(prefers-color-scheme: dark)">
+<title>TwoStrangers — Talk to someone new</title>
+<meta name="description" content="Anonymous, text-only chat with a random stranger anywhere in the world. No names, no sign-up.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2312163a'/><rect x='9' y='12' width='30' height='21' rx='7' fill='%232f4bff'/><rect x='25' y='29' width='30' height='21' rx='7' fill='%23ffb938' stroke='%2312163a' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f8;--surface:#fff;--ink:#12163a;--muted:#5b6288;--line:#d9dfee;
+  --you:#2f4bff;--on-you:#fff;--them:#ffb938;--on-them:#12163a;--ok:#148f68;
+  --display:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --focus:#2f4bff;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0c0f2b;--surface:#151a40;--ink:#eaecff;--muted:#959cc7;--line:#262c5c;
+  --you:#4c61ff;--ok:#3fd6a1;--focus:#ffb938;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:12px}
+
+/* buttons: pills, flat, no shadows */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+  font-weight:600;font-size:15px;line-height:1;color:var(--on-you);background:var(--you);
+  border:1.5px solid transparent;border-radius:99px;padding:14px 26px;
+  transition:background-color .15s,transform .1s,border-color .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none;transform:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--muted);filter:none}
+.btn.ghost.warn{background:var(--them);color:var(--on-them);border-color:var(--them)}
+.btn.small{padding:9px 16px;font-size:14px}
+
+/* identity: two overlapping bubbles */
+.logo{position:relative;flex:none;width:30px;height:26px}
+.logo i{position:absolute;width:20px;height:14px;border-radius:6px 6px 6px 2px}
+.logo i:first-child{left:0;top:0;background:var(--you)}
+.logo i:last-child{left:10px;top:11px;background:var(--them);border:2px solid var(--bg);border-radius:6px 6px 2px 6px;width:22px;height:16px;box-sizing:border-box}
+.wordmark{display:flex;align-items:center;gap:10px;font:800 19px/1 var(--display);letter-spacing:-.02em;background:none;border:0;color:var(--ink)}
+
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--muted);
+  background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 14px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}70%,100%{box-shadow:0 0 0 7px transparent}}
+
+/* ---------- landing ---------- */
+#landing{min-height:100%;display:flex;flex-direction:column}
+.banner{display:flex;justify-content:center;align-items:center;gap:14px;padding:9px 20px;font-size:14px;
+  color:var(--bg);background:var(--ink);text-align:center}
+.banner a{color:var(--them);font-weight:600;text-underline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px max(24px,5vw)}
+.hero{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,6vw,96px);
+  align-items:center;padding:clamp(16px,4vw,48px) max(24px,5vw) 56px;max-width:1280px;width:100%;margin:0 auto}
+h1{font:800 clamp(40px,6vw,80px)/1 var(--display);letter-spacing:-.035em;display:flex;flex-direction:column;align-items:flex-start}
+h1 span{display:inline-block;white-space:nowrap;padding:.1em .28em .17em}
+h1 .a{background:var(--you);color:var(--on-you);border-radius:.3em .3em .3em .07em;animation:pop .5s cubic-bezier(.2,1.3,.4,1) both}
+h1 .b{background:var(--them);color:var(--on-them);border-radius:.3em .3em .07em .3em;margin:-.06em 0 0 1.1em;position:relative;
+  animation:pop .5s cubic-bezier(.2,1.3,.4,1) .55s both}
+@keyframes pop{from{opacity:0;transform:translateY(.25em) scale(.9)}}
+.lead{max-width:30em;color:var(--muted);font-size:18px;line-height:1.6;margin:32px 0 32px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.cta .btn{padding:19px 36px;font-size:18px;font-weight:700}
+.visits{font-size:14px;color:var(--muted);margin-top:22px}
+.visits b{color:var(--ink);font-weight:600}
+
+/* sample conversation */
+.sample{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:22px 22px 26px;display:flex;flex-direction:column;gap:8px}
+.sample .sys{margin:0 0 10px}
+.sample .who{font-size:12px;color:var(--muted);margin:10px 4px 0}
+.sample .who.r{align-self:flex-end}
+.sample .m{animation:none}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:24px max(24px,5vw);font-size:14px;color:var(--muted)}
+
+/* ---------- chat ---------- */
+#chat{display:none;height:100%;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px max(16px,3vw);border-bottom:1px solid var(--line)}
+.stream{flex:1;overflow-y:auto;scroll-behavior:smooth}
+#log{max-width:720px;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:4px;min-height:100%}
+.sys{align-self:center;text-align:center;font-size:14px;color:var(--muted);padding:6px 12px}
+.m{max-width:min(78%,500px);padding:10px 16px;border-radius:22px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;animation:in .18s ease-out}
+.m.me{align-self:flex-end;background:var(--you);color:var(--on-you);border-bottom-right-radius:6px}
+.m.them{align-self:flex-start;background:var(--them);color:var(--on-them);border-bottom-left-radius:6px}
+.m.me+.m.them,.m.them+.m.me{margin-top:10px}
+.m time{display:block;font-size:11px;opacity:.6;margin-top:2px;text-align:right}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+
+.match{display:flex;flex-direction:column;align-items:center;gap:4px;padding:28px 0 20px;text-align:center}
+.match .flag{font-size:44px;line-height:1;margin-bottom:6px}
+.match b{font:700 22px/1.2 var(--display);letter-spacing:-.015em}
+.match small{color:var(--muted);font-size:14px}
+
+.typing{align-self:flex-start;display:none;align-items:center;gap:8px;margin-top:6px}
+.typing .tf{font-size:20px;line-height:1}
+.typing .dots{display:flex;gap:4px;background:var(--them);border-radius:22px;border-bottom-left-radius:6px;padding:14px 16px}
+.typing .lbl{font-size:13px;color:var(--muted)}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--on-them);animation:bounce 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+
+/* searching: two bubbles drift together and overlap */
+.searching{align-self:center;margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:22px;color:var(--muted);font-weight:500;text-align:center}
+.pair{position:relative;width:96px;height:44px}
+.pair i{position:absolute;top:6px;width:44px;height:30px;border-radius:12px 12px 12px 4px;animation:meet 1.8s ease-in-out infinite alternate}
+.pair i:first-child{left:0;background:var(--you)}
+.pair i:last-child{right:0;background:var(--them);border-radius:12px 12px 4px 12px;animation-name:meet-r;mix-blend-mode:normal}
+@keyframes meet{to{transform:translateX(26px)}}
+@keyframes meet-r{to{transform:translateX(-26px)}}
+
+footer{border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bar input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:99px;padding:0 20px;height:52px;transition:border-color .15s}
+.bar input:focus{outline:none;border-color:var(--you)}
+.bar input::placeholder{color:var(--muted)}
+.bar input:disabled{background:transparent}
+.bar .btn{height:52px;padding:0 24px}
+kbd{font:inherit;font-weight:500;opacity:.55;font-size:13px}
+
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;gap:40px}
+  h1{font-size:clamp(38px,11vw,84px)}
+}
+@media(max-width:600px){
+  .banner{font-size:13px;flex-wrap:wrap;gap:4px 12px}
+  .top{padding:16px 20px}
+  kbd{display:none}
+  .bar .btn{padding:0 18px}
+  .cta .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<section id="landing">
+  <div class="banner"><span>Servers cost money. Chip in to keep TwoStrangers free.</span><a href="https://buymeacoffee.com/rajendra18" target="_blank" rel="noopener" id="donate">Buy me a coffee</a></div>
+  <div class="top">
+    <div class="wordmark"><span class="logo" aria-hidden="true"><i></i><i></i></span>TwoStrangers</div>
+    <span class="pill" id="landOnline" hidden><span class="dot"></span><span></span></span>
+  </div>
+  <main class="hero">
+    <div>
+      <h1><span class="a">Talk to</span><span class="b">someone new.</span></h1>
+      <p class="lead">One tap matches you with a random stranger for a text-only chat. No names, no sign-up, and you can skip anyone at any time.</p>
+      <div class="cta">
+        <button class="btn" id="start">Start chatting</button>
+      </div>
+      <p class="visits" id="visits" hidden></p>
+    </div>
+    <div class="sample" aria-hidden="true">
+      <div class="sys">Connected to a stranger in 🇧🇷 Brazil</div>
+      <div class="m them">hey! what time is it there?</div>
+      <div class="who r">You, 🇮🇳 India</div>
+      <div class="m me">almost midnight 🌙 you?</div>
+      <div class="m them">3pm, just finished lunch haha</div>
+    </div>
+  </main>
+  <div class="foot"><span>Be kind. Nothing is saved, and every chat ends when either of you leaves.</span><a class="btn ghost small" href="https://buymeacoffee.com/rajendra18" target="_blank" rel="noopener">☕ Buy me a coffee</a></div>
+</section>
+
+<section id="chat">
+  <header>
+    <button class="wordmark" id="home" aria-label="Back to home"><span class="logo" aria-hidden="true"><i></i><i></i></span>TwoStrangers</button>
+    <span class="pill"><span class="dot"></span><span id="online">Connecting…</span></span>
+  </header>
+  <div class="stream" id="stream"><div id="log" aria-live="polite"></div></div>
+  <footer><div class="bar">
+    <button class="btn ghost" id="skip">Skip <kbd>(Esc)</kbd></button>
+    <input id="input" placeholder="Say something…" maxlength="1000" autocomplete="off" enterkeyhint="send" aria-label="Message" disabled>
+    <button class="btn" id="send" disabled>Send</button>
+  </div></footer>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const log = $("log"), stream = $("stream"), input = $("input"), sendBtn = $("send"), skipBtn = $("skip");
+const regionName = new Intl.DisplayNames(["en"], { type: "region" });
+let ws, paired = false, strangerCC = "", justLeft = false, typingTimer, lastTyping = 0, retry = 0, armed = false, armTimer, active = false;
+const typingEl = document.createElement("div");
+typingEl.className = "typing";
+typingEl.innerHTML = '<span class="tf"></span><span class="dots"><i></i><i></i><i></i></span><span class="lbl"></span>';
+
+const flag = (cc) => /^[A-Z]{2}$/.test(cc) && cc !== "XX" ? String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0))) : "🌐";
+const place = (cc) => { try { return cc && cc !== "XX" ? regionName.of(cc) : "somewhere in the world"; } catch { return "somewhere in the world"; } };
+const now = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const fmt = (n) => n.toLocaleString() + "+ online";
+
+function add(el) { log.insertBefore(el, typingEl.parentNode ? typingEl : null); stream.scrollTop = stream.scrollHeight; return el; }
+function el(cls, html) { const d = document.createElement("div"); d.className = cls; if (html != null) d.innerHTML = html; return d; }
+function msg(text, who) { const d = el("m " + who); d.textContent = text; d.append(Object.assign(document.createElement("time"), { textContent: now() })); add(d); }
+function sys(text, cls = "sys") { const d = el(cls); d.textContent = text; add(d); }
+function reset() { log.innerHTML = ""; log.append(typingEl); showTyping(false); }
+function showTyping(v) { typingEl.style.display = v ? "flex" : "none"; if (v) stream.scrollTop = stream.scrollHeight; }
+function setPaired(v) { paired = v; input.disabled = sendBtn.disabled = !v; if (v) input.focus(); disarm(); }
+function setOnline(n) { if (n) $("online").textContent = fmt(n); }
+function disarm() { armed = false; clearTimeout(armTimer); skipBtn.classList.remove("warn"); skipBtn.firstChild.textContent = "Skip "; }
+
+function connect() {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${proto}://${location.host}/ws${location.search}`);
+  ws.onopen = () => { retry = 0; };
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    setOnline(m.online);
+    if (m.t === "waiting") {
+      reset(); setPaired(false);
+      const s = add(el("searching", '<div class="pair" aria-hidden="true"><i></i><i></i></div><span></span>'));
+      s.lastChild.textContent = justLeft ? "Your stranger skipped. Finding someone new…" : "Looking for a stranger…";
+    } else if (m.t === "matched") {
+      reset(); setPaired(true); justLeft = false; strangerCC = m.country;
+      typingEl.querySelector(".tf").textContent = flag(m.country);
+      typingEl.querySelector(".lbl").textContent = `Stranger from ${place(m.country)} is typing…`;
+      const d = add(el("match", `<span class="flag"></span><b></b><small>Say hi. Either of you can skip at any time.</small>`));
+      d.querySelector(".flag").textContent = flag(m.country);
+      d.querySelector("b").textContent = `You're talking to someone in ${place(m.country)}`;
+    } else if (m.t === "msg") { showTyping(false); msg(m.text, "them"); }
+    else if (m.t === "typing") { showTyping(true); clearTimeout(typingTimer); typingTimer = setTimeout(() => showTyping(false), 3000); }
+    // The server re-queues us automatically; the next "waiting"/"matched" message follows right after.
+    else if (m.t === "left") { showTyping(false); setPaired(false); justLeft = true; }
+  };
+  ws.onclose = () => {
+    if (!active) return;
+    setPaired(false); sys("Connection lost. Reconnecting…");
+    setTimeout(() => active && connect(), Math.min(1000 * 2 ** retry++, 10000));
+  };
+}
+const sendJSON = (o) => ws?.readyState === 1 && ws.send(JSON.stringify(o));
+
+function send() {
+  const text = input.value.trim();
+  if (!text || !paired) return;
+  sendJSON({ t: "msg", text }); msg(text, "me"); input.value = ""; input.focus();
+}
+// While chatting, Skip needs a second press so you don't drop a good conversation by accident.
+function skip() {
+  if (paired && !armed) {
+    armed = true; skipBtn.classList.add("warn"); skipBtn.firstChild.textContent = "Skip this chat? ";
+    armTimer = setTimeout(disarm, 3000); return;
+  }
+  justLeft = false; setPaired(false); sendJSON({ t: "next" });
+}
+function openChat() { active = true; $("landing").style.display = "none"; $("chat").style.display = "flex"; reset(); connect(); }
+function goHome() { active = false; ws?.close(); $("chat").style.display = "none"; $("landing").style.display = "flex"; loadCount(); }
+function showStats({ online, uniques, chats }) {
+  if (online) { const p = $("landOnline"); p.lastElementChild.textContent = fmt(online); p.hidden = false; }
+  if (uniques) {
+    const v = $("visits");
+    v.innerHTML = "<b></b> people have visited and <b></b> chats have started.";
+    v.children[0].textContent = uniques.toLocaleString();
+    v.children[1].textContent = (chats || 0).toLocaleString();
+    v.hidden = false;
+  }
+}
+async function loadCount() { try { showStats(await (await fetch("/api/stats")).json()); } catch {} }
+async function countVisit() { try { showStats(await (await fetch("/api/visit", { method: "POST" })).json()); } catch {} }
+
+$("start").onclick = openChat;
+$("home").onclick = goHome;
+sendBtn.onclick = send;
+skipBtn.onclick = skip;
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); return send(); }
+  if (e.key.length === 1 && Date.now() - lastTyping > 1500) { lastTyping = Date.now(); sendJSON({ t: "typing" }); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && active) skip(); });
+countVisit();
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+</script>
+</body>
+</html>
